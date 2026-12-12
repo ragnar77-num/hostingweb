@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ragnar Hosting | Cloud Bot Paneli</title>
+  <style>
+    :root {
+      --bg-dark: #090913;
+      --glass-bg: rgba(20, 22, 40, 0.65);
+      --glass-border: rgba(139, 92, 246, 0.25);
+      --neon-purple: #8b5cf6;
+      --neon-blue: #3b82f6;
+      --neon-cyan: #06b6d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(59, 130, 246, 0.18), transparent 40%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Üst Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      background: rgba(11, 13, 26, 0.8);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .left-nav {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      position: relative;
+    }
+
+    /* Sol Üst 3 Nokta Butonu */
+    .dots-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(59, 130, 246, 0.2));
+      color: #fff;
+      font-size: 22px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.25s ease;
+      box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+    }
+
+    .dots-btn:hover {
+      border-color: var(--neon-purple);
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+      transform: scale(1.04);
+    }
+
+    /* Açılır Menü */
+    .dropdown-menu {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      width: 220px;
+      background: rgba(15, 17, 34, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65);
+    }
+
+    .dropdown-menu.open {
+      display: flex;
+      animation: fadeIn 0.18s ease;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 11px;
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .menu-item:hover, .menu-item.active {
+      background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(59, 130, 246, 0.25));
+      border-color: rgba(139, 92, 246, 0.4);
+    }
+
+    .menu-badge {
+      font-size: 11px;
+      color: var(--neon-cyan);
+      font-family: monospace;
+    }
+
+    .brand {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #c084fc, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+    }
+
+    .domain-pill {
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-family: monospace;
+    }
+
+    /* Ana Konteyner */
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Kartlar */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #fff, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      line-height: 1.6;
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: rgba(15, 17, 34, 0.75);
+      border: 1px solid rgba(139, 92, 246, 0.22);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #c4b5fd;
+    }
+
+    /* Dashboard Alt Özellikler */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .feature-item {
+      background: rgba(13, 15, 30, 0.75);
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      border-radius: 16px;
+      padding: 18px;
+      transition: 0.25s;
+    }
+
+    .feature-item:hover {
+      border-color: var(--neon-purple);
+      transform: translateY(-2px);
+    }
+
+    .feature-item h3 {
+      font-size: 16px;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .feature-item p {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    /* 4 Köşeli Bot Yükleme Kutusu */
+    .upload-square {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 1 / 1;
+      margin: 20px auto;
+      border-radius: 22px;
+      border: 2px dashed rgba(139, 92, 246, 0.65);
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.12), rgba(59, 130, 246, 0.12));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: 0.25s ease;
+      box-shadow: inset 0 0 30px rgba(139, 92, 246, 0.12);
+    }
+
+    .upload-square:hover {
+      border-color: #38bdf8;
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.22), rgba(59, 130, 246, 0.22));
+      transform: scale(1.015);
+      box-shadow: 0 0 28px rgba(139, 92, 246, 0.35);
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      margin-bottom: 14px;
+    }
+
+    /* Bot Kartları (Alt Alta) */
+    .bot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .bot-card {
+      background: rgba(14, 16, 33, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      padding: 20px;
+    }
+
+    .bot-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .bot-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .bot-meta {
+      font-size: 12px;
+      color: #93c5fd;
+      font-family: monospace;
+      margin-top: 4px;
+    }
+
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status-on {
+      background: rgba(16, 185, 129, 0.18);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .status-off {
+      background: rgba(239, 68, 68, 0.18);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      transition: 0.2s;
+    }
+
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-start { background: linear-gradient(135deg, #059669, #10b981); }
+    .btn-stop { background: linear-gradient(135deg, #d97706, #f59e0b); }
+    .btn-restart { background: linear-gradient(135deg, #4f46e5, #3b82f6); }
+    .btn-delete { background: linear-gradient(135deg, #dc2626, #ef4444); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-purple), var(--neon-blue));
+      box-shadow: 0 4px 18px rgba(139, 92, 246, 0.35);
+    }
+
+    /* Terminal Log Ekranı */
+    .log-wrapper {
+      background: #05060c;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .log-bar {
+      background: rgba(139, 92, 246, 0.15);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-family: monospace;
+      color: #c4b5fd;
+      border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+    }
+
+    .log-box {
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 12.5px;
+      color: #a7f3d0;
+      max-height: 210px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+
+    /* Modül Yükleme Input */
+    .pip-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .pip-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(10, 12, 24, 0.9);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .pip-input:focus {
+      border-color: var(--neon-purple);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: rgba(20, 22, 42, 0.95);
+      border: 1px solid var(--neon-purple);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      z-index: 999;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Üst Navigasyon -->
+  <header class="topbar">
+    <div class="left-nav">
+      <button class="dots-btn" id="dotsBtn" title="Menü">&#8942;</button>
+      <div class="dropdown-menu" id="dropdownMenu">
+        <div class="menu-item" data-route="/Addbot">
+          <span>Bot yükle</span>
+          <span class="menu-badge">/Addbot</span>
+        </div>
+        <div class="menu-item" data-route="/bots">
+          <span>Botlarım</span>
+          <span class="menu-badge">/bots</span>
+        </div>
+        <div class="menu-item" data-route="/installpip">
+          <span>Modül yükle</span>
+          <span class="menu-badge">/installpip</span>
+        </div>
+      </div>
+      <div class="brand" onclick="navigate('/dashboard')">RAGNAR HOSTING</div>
+    </div>
+    <div class="domain-pill">ragnarhosting.onrender.com</div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. DASHBOARD (/dashboard) -->
+    <section id="page-dashboard" class="page">
+      <div class="glass-card">
+        <h1 class="hero-title">Ragnar Hosting Kontrol Merkezi</h1>
+        <p class="hero-sub">
+          Python (<code>.py</code>) ve arşivlenmiş (<code>.zip</code>) Telegram botlarınızı kesintisiz çalıştırın,
+          otomatik veritabanı koruması ile bakiyelerinizi ve kullanıcı verilerinizi sıfır kayıpla yönetin.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Toplam Yüklü Bot</div>
+            <div class="stat-val" id="stat-total">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Aktif Çalışan Bot</div>
+            <div class="stat-val" id="stat-running" style="color:#34d399;">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Veri Koruma Sistemi</div>
+            <div class="stat-val" style="font-size:16px; color:#60a5fa;">Otomatik .db & .json</div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="navigate('/Addbot')">+ Yeni Bot Yükle</button>
+          <button class="btn btn-restart" onclick="navigate('/bots')">Botlarımı Yönet</button>
+        </div>
+      </div>
+
+      <!-- Alt Kısım: Bu Bot / Platform Ne Yapabilir? -->
+      <div class="glass-card">
+        <h2 style="font-size:20px; margin-bottom:6px; color:#e2e8f0;">Bu Sistem Neler Yapabilir?</h2>
+        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:14px;">
+          Ragnar Hosting altyapısı botlarınızı 7/24 yönetmeniz için tasarlandı:
+        </p>
+
+        <div class="features-grid">
+          <div class="feature-item">
+            <h3>1. Otomatik .db ve .json Yaratma</h3>
+            <p>
+              Yüklediğiniz her bot için otomatik olarak <code>{dosyaismi}.db</code> ve <code>{dosyaismi}.json</code>
+              oluşturulur ve koda bağlanır. Bot kodunu güncelleseniz bile bakiyeler ve veriler asla silinmez.
+            </p>
+          </div>
+          <div class="feature-item">
+            <h3>2. .py ve .zip Subprocess Motoru</h3>
+            <p>
+              Tek dosyalık Python botlarını veya çok dosyalı ZIP projelerinizi doğrudan izole alt süreçler (subprocess)
+              halinde başlatır, durdurur ve tek tıkla yeniden başlatır.
+            </p>
+          </div>
+          <div class="feature-item">
+            <h3>3. Canlı Terminal Log Takibi</h3>
+            <p>
+              Çalışan tüm botlarınızın çıktılarını ve hata mesajlarını gerçek zamanlı olarak <code>Log</code>
+              ekranından anlık izleyebilirsiniz.
+            </p>
+          </div>
+          <div class="feature-item">
+            <h3>4. Tek Kelimelik Modül Kurulumu</h3>
+            <p>
+              <code>pip install</code> yazmanıza gerek kalmadan sadece paket adını (örneğin <code>requests</code>)
+              yazarak sunucuya kütüphane kurabilirsiniz.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BOT YÜKLE (/Addbot) -->
+    <section id="page-addbot" class="page">
+      <div class="glass-card" style="text-align:center;">
+        <h2 class="hero-title" style="font-size:24px;">Yeni Bot Yükle</h2>
+        <p class="hero-sub">
+          Aşağıdaki 4 köşeli alana dokunun ve cihazınızdan <b>.py</b> veya <b>.zip</b> dosyasını seçin.
+          Sistem otomatik olarak <code>{dosyaismi}.db</code> ve <code>{dosyaismi}.json</code> dosyalarını oluşturup botu başlatacaktır.
+        </p>
+
+        <input type="file" id="botFileInput" accept=".py,.zip" style="display:none;" />
+
+        <div class="upload-square" id="uploadSquare">
+          <div class="upload-icon">&#128193;</div>
+          <div style="font-size:17px; font-weight:700; margin-bottom:8px;">Dosyalarımdan Seç</div>
+          <div style="font-size:13px; color:var(--text-muted);">
+            Desteklenen formatlar: <b>.py</b> veya <b>.zip</b>
+          </div>
+          <div id="uploadStatus" style="margin-top:14px; font-size:13px; color:#38bdf8; font-weight:600;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BOTLARIM (/bots) -->
+    <section id="page-bots" class="page">
+      <div class="glass-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <h2 class="hero-title" style="font-size:24px; margin:0;">Botlarım</h2>
+          <button class="btn btn-primary" onclick="navigate('/Addbot')">+ Bot Ekle</button>
+        </div>
+        <div id="botListContainer" class="bot-list">
+          <p style="color:var(--text-muted);">Yükleniyor...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MODÜL YÜKLE (/installpip) -->
+    <section id="page-installpip" class="page">
+      <div class="glass-card">
+        <h2 class="hero-title" style="font-size:24px;">Python Modülü Yükle</h2>
+        <p class="hero-sub">
+          <code>pip install</code> yazmanıza gerek yoktur. Sadece yüklemek istediğiniz kütüphanenin adını yazın (Örnek: <code>requests</code>).
+        </p>
+
+        <div class="pip-form">
+          <input type="text" id="pipInput" class="pip-input" placeholder="Örnek: requests" />
+          <button class="btn btn-primary" id="pipInstallBtn">Modülü Kur</button>
+        </div>
+
+        <div class="log-wrapper" style="margin-top:20px;">
+          <div class="log-bar">Kurulum Çıktısı (Log)</div>
+          <div class="log-box" id="pipLogBox">Kurulum bekleniyor...</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const dotsBtn = document.getElementById('dotsBtn');
+    const dropdownMenu = document.getElementById('dropdownMenu');
+    const uploadSquare = document.getElementById('uploadSquare');
+    const botFileInput = document.getElementById('botFileInput');
+
+    // Sol üst 3 nokta menü aç/kapat
+    dotsBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dropdownMenu.classList.toggle('open');
+    });
+
+    document.addEventListener('click', () => {
+      dropdownMenu.classList.remove('open');
+    });
+
+    document.querySelectorAll('.menu-item').forEach(item => {
+      item.addEventListener('click', () => {
+        const route = item.getAttribute('data-route');
+        navigate(route);
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    // SPA Endpoint Yönlendirmesi
+    function navigate(path, push = true) {
+      if (path === '/') path = '/dashboard';
+      if (push && window.location.pathname !== path) {
+        window.history.pushState({}, '', path);
+      }
+
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+
+      const activeMenu = document.querySelector(`.menu-item[data-route="${path}"]`);
+      if (activeMenu) activeMenu.classList.add('active');
+
+      if (path === '/Addbot') {
+        document.getElementById('page-addbot').classList.add('active');
+      } else if (path === '/bots') {
+        document.getElementById('page-bots').classList.add('active');
+        fetchBots();
+      } else if (path === '/installpip') {
+        document.getElementById('page-installpip').classList.add('active');
+      } else {
+        document.getElementById('page-dashboard').classList.add('active');
+        fetchBots();
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      navigate(window.location.pathname, false);
+    });
+
+    // 4 Köşeli Alana Basınca Dosyalara Atma
+    uploadSquare.addEventListener('click', () => {
+      botFileInput.click();
+    });
+
+    botFileInput.addEventListener('change', async () => {
+      const file = botFileInput.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('uploadStatus');
+      statusEl.textContent = `"${file.name}" yükleniyor ve .db / .json oluşturuluyor...`;
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      try {
+        const res = await fetch('/api/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.ok) {
+          statusEl.textContent = '';
+          botFileInput.value = '';
+          showToast(data.message);
+          navigate('/bots');
+        } else {
+          statusEl.textContent = 'Hata: ' + (data.error || 'Yüklenemedi');
+        }
+      } catch (err) {
+        statusEl.textContent = 'Bağlantı hatası oluştu.';
+      }
+    });
+
+    // Botları Listele ve Logları Güncelle
+    async function fetchBots() {
+      try {
+        const res = await fetch('/api/bots');
+        const data = await res.json();
+        if (!data.ok) return;
+
+        const bots = data.bots || [];
+        document.getElementById('stat-total').textContent = bots.length;
+        document.getElementById('stat-running').textContent = bots.filter(b => b.running).length;
+
+        const container = document.getElementById('botListContainer');
+        if (bots.length === 0) {
+          container.innerHTML = `<p style="color:var(--text-muted);">Henüz yüklü bot yok. <b>Bot yükle</b> menüsünden .py veya .zip ekleyin.</p>`;
+          return;
+        }
+
+        container.innerHTML = bots.map(bot => `
+          <div class="bot-card">
+            <div class="bot-header">
+              <div>
+                <div class="bot-title">${escapeHtml(bot.original_name)}</div>
+                <div class="bot-meta">
+                  Kalıcı Dosyalar: <b>${escapeHtml(bot.db_file)}</b> &amp; <b>${escapeHtml(bot.json_file)}</b>
+                </div>
+              </div>
+              <span class="status-pill ${bot.running ? 'status-on' : 'status-off'}">
+                ${bot.running ? '● Çalışıyor' : '■ Durduruldu'}
+              </span>
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-start" onclick="botAction('${bot.id}', 'start')">Başlat</button>
+              <button class="btn btn-stop" onclick="botAction('${bot.id}', 'stop')">Durdur</button>
+              <button class="btn btn-restart" onclick="botAction('${bot.id}', 'restart')">Yeniden Başlat</button>
+              <button class="btn btn-delete" onclick="botAction('${bot.id}', 'delete')">Sil</button>
+            </div>
+
+            <div class="log-wrapper">
+              <div class="log-bar">Log — ${escapeHtml(bot.original_name)}</div>
+              <div class="log-box">${escapeHtml((bot.logs || []).join('\n'))}</div>
+            </div>
+          </div>
+        `).join('');
+
+        // Log kutularını en alta kaydır
+        document.querySelectorAll('.log-box').forEach(box => {
+          box.scrollTop = box.scrollHeight;
+        });
+      } catch (e) {}
+    }
+
+    async function botAction(botId, action) {
+      if (action === 'delete' && !confirm('Bu botu silmek istediğinize emin misiniz?')) return;
+      try {
+        const res = await fetch('/api/bot/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bot_id: botId, action })
+        });
+        const data = await res.json();
+        showToast(data.message || data.error || 'İşlem tamamlandı');
+        fetchBots();
+      } catch (e) {
+        showToast('İşlem sırasında hata oluştu.');
+      }
+    }
+
+    // Modül Yükleme
+    document.getElementById('pipInstallBtn').addEventListener('click', async () => {
+      const pkg = document.getElementById('pipInput').value.trim();
+      if (!pkg) return;
+
+      const logBox = document.getElementById('pipLogBox');
+      logBox.textContent = `"${pkg}" kuruluyor, lütfen bekleyin...`;
+
+      try {
+        const res = await fetch('/api/installpip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ package: pkg })
+        });
+        const data = await res.json();
+        logBox.textContent = data.output || data.error || 'Tamamlandı.';
+        if (data.ok) {
+          showToast(`${pkg} başarıyla kuruldu!`);
+          document.getElementById('pipInput').value = '';
+        }
+      } catch (e) {
+        logBox.textContent = 'Kurulum isteği başarısız oldu.';
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // Canlı log yenileme (Botlarım sayfasındayken 2.5 saniyede bir günceller)
+    setInterval(() => {
+      if (window.location.pathname === '/bots') {
+        fetchBots();
+      }
+    }, 2500);
+
+    // İlk yükleme
+    navigate(window.location.pathname || '/dashboard', false);
+  </script>
+</body>
+</html>
